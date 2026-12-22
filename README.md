@@ -9,7 +9,7 @@ Ye SAC INDIA Tender Management & Bidding ERP ka **complete latest standalone cod
 - **Payments & Expenses:** Add Payment Received + **Add Manual Expense** — Staff Salary, Staff Advance, Staff Travel, Office, Rent, Electricity, Fuel, Bank Charges, Tender Fee, Material, Labour, Other. Bina tender ke General company expense bhi add hota hai. Upar totals: Total Received, Total Expense, Balance, This Month Expense, Staff Expense. Search, Type/Category/Month filter, CSV export.
 - **Tender Profit Dashboard:** Settings me apne rules set karo (Minimum Tender Value, Minimum/Target/Preferred Margin %, Minimum Net Profit, Working Capital, EMD Budget, BG Limit, default GST/Transport/Installation/Labour %). Har tender par **product-wise costing** (BOQ Qty × Rate + GST) + **site-wise costing** (Transport, Installation, Labour, Cabling, Testing, Travel/Stay, Warranty + extra site kharche) = Total Cost automatic. Bid Price daalte hi **Expected Profit ₹ + Margin %**, 3 margin scenarios (Minimum/Target/Preferred), **Minimum Bid Price**, har rule ka Pass/Fail aur final verdict — Recommended / Needs Review / Not Recommended (override reason ke saath, auto-reject kabhi nahi). Main Dashboard par saare tenders ki profit summary ek table me.
 - Premium light-green design, Ctrl+K search, global + Add, **Add / View / Edit / Delete** baaki sab tabs me, tender PDF/Excel upload + auto-extraction, scanned PDF/image OCR, decision verdict, BOQ Amount = Quantity × Rate automatic. (17 standard internal tasks ka data/action layer database me retained hai; simplified UI me alag Tasks tab nahi hai.)
-- **Real login** (role switcher nahi hai): pehli baar app khulne par owner (Super Admin) ka username/password banao, phir har baar login zaroori hai. Super Admin top bar se read-only **Viewer login** bana sakta hai — Viewer sirf dekh sakta hai, server uska Add/Edit/Delete reject karta hai. Bina login koi data/file nahi khulta.
+- **Real login** (role switcher nahi hai): pehli baar app khulne par owner (Super Admin) ka username/password banao. Uske baad login ya **Sign up request** available hai. Naye registrations Pending rahenge, aur Super Admin approval ke baad hi Viewer login se data access milega. Pending accounts ERP pages, APIs ya documents access nahi kar sakte. Approved Viewer records dekh sakta hai, lekin Add/Edit/Delete nahi; Super Admin Viewer login seedha bana sakta hai.
 
 > **Ye ZIP pichhle 1.2.0 package (16 December 2026) ko supersede karta hai.** Sirf isi latest copy ko rakho/use karo, purana delete kar do taaki purana version galti se deploy na ho.
 
@@ -25,9 +25,10 @@ Ye SAC INDIA Tender Management & Bidding ERP ka **complete latest standalone cod
 Is version me **real login hai**, phir bhi ye steps follow karo:
 
 1. Deploy hote hi **sabse pehle khud link kholo aur Super Admin account banao** — jo pehle setup karega, wahi owner banega. Setup se pehle link kisi ko mat bhejo.
-2. Extra safety ke liye Vercel project me **Settings → Deployment Protection → Vercel Authentication → All Deployments** bhi on kar sakte ho, phir link **incognito/private window** me khol kar test karo — ERP se pehle Vercel sign-in ya ERP login aana chahiye, data kabhi nahi.
-3. Team ko access dena hai to Super Admin login mat do — top bar ke **+ Viewer Login** se alag read-only login banao.
-4. Password bhool gaye to reset ka button nahi hai — database (Turso) me `auth_accounts` table se row delete karne par setup screen dobara aayegi. Isliye password safe jagah likh kar rakho.
+2. Setup ke baad public **Sign up** par koi bhi approval request kar sakta hai. Super Admin ko **Viewer Login** panel me Pending signup approve/reject karna hoga. Signup approval se pehle koi ERP data access nahi milta.
+3. Approved Viewer tender, costing aur financial records dekh sakta hai; read-only hone ka matlab private data se restriction nahi hai. Vercel Deployment Protection use karke site ko sirf authorized deployment users tak limit karein.
+4. Team ko access dena hai to Super Admin login mat do — Viewer access use karein.
+5. Password bhool gaye to reset ka button nahi hai — database (Turso) me `auth_accounts` table se row delete karne par setup screen dobara aayegi. Isliye password safe jagah likh kar rakho.
 
 ## 1. VS Code me chalana (Windows / PowerShell)
 

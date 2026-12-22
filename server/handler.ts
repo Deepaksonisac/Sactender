@@ -6,7 +6,7 @@
 import { Actions } from "./actions";
 import {
   authStatus, clearCookie, createViewerAccount, deleteAccount, listAccounts, login,
-  resetPassword, sessionCookie, setupOwner, userFromCookie, viewerFor,
+  resetPassword, reviewSignup, sessionCookie, setupOwner, signupViewer, userFromCookie, viewerFor,
 } from "./auth";
 import { dispatchAction, readBlob } from "./runtime";
 
@@ -41,6 +41,10 @@ export async function handleActionsPost(
         const { user, token } = await setupOwner(args.username, args.password);
         return { status: 200, json: { result: { user } }, setCookie: sessionCookie(token, secure) };
       }
+      case "__authSignup": {
+        const { user, token } = await signupViewer(args.username, args.password);
+        return { status: 201, json: { result: { user } }, setCookie: sessionCookie(token, secure) };
+      }
       case "__authLogin": {
         const usernameKey = typeof args.username === "string" ? args.username.trim().toLowerCase() : "";
         const now = Date.now();
@@ -64,6 +68,16 @@ export async function handleActionsPost(
         const admin = await userFromCookie(cookieHeader);
         return { status: 200, json: { result: { accounts: await listAccounts(admin) } } };
       }
+      case "__authReviewSignup": {
+        const admin = await userFromCookie(cookieHeader);
+        if (args.decision !== "approve" && args.decision !== "reject") {
+          return { status: 400, json: { error: "Decision must be approve or reject." } };
+        }
+        return {
+          status: 200,
+          json: { result: await reviewSignup(admin, args.username, args.decision) },
+        };
+      }
       case "__authDeleteViewer": {
         const admin = await userFromCookie(cookieHeader);
         return { status: 200, json: { result: await deleteAccount(admin, args.username) } };
@@ -76,6 +90,9 @@ export async function handleActionsPost(
     const user = await userFromCookie(cookieHeader);
     if (!user) {
       return { status: 401, json: { error: "Login required — pehle login karein." } };
+    }
+    if (user.role !== "Super Admin" && user.role !== "Viewer") {
+      return { status: 403, json: { error: "Account approval pending hai. ERP access Super Admin approval ke baad milega." } };
     }
     const result = await dispatchAction(Actions, body.action, args, viewerFor(user));
     return { status: 200, json: { result } };
@@ -115,6 +132,7 @@ export async function handleBlobGet(
   if (!key) return { status: 400 };
   const user = await userFromCookie(cookieHeader);
   if (!user) return { status: 401 };
+  if (user.role !== "Super Admin" && user.role !== "Viewer") return { status: 403 };
   const blob = await readBlob(key);
   if (!blob) return { status: 404 };
   return { status: 200, contentType: blob.contentType, bytes: blob.bytes };

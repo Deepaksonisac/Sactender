@@ -164,6 +164,31 @@ export async function login(username: unknown, password: unknown): Promise<{ use
   return { user, token: await makeToken(user) };
 }
 
+export async function signupViewer(
+  username: unknown,
+  password: unknown,
+): Promise<{ user: AuthUser; token: string }> {
+  await ensureReady();
+  const creds = cleanCredentials(username, password);
+  const count = await getRawClient().execute("SELECT COUNT(*) AS c FROM auth_accounts");
+  if (Number(count.rows[0]?.c ?? 0) === 0) {
+    throw new Error("Pehle Super Admin ka first-time setup complete karein.");
+  }
+  try {
+    await getRawClient().execute({
+      sql: "INSERT INTO auth_accounts (username, password_hash, role, created_at) VALUES (?, ?, ?, ?)",
+      args: [creds.username, hashPassword(creds.password), "Pending", Date.now()],
+    });
+  } catch (e) {
+    if (e instanceof Error && /UNIQUE constraint failed: auth_accounts\.username/i.test(e.message)) {
+      throw new Error("Ye username pehle se registered hai — doosra username chunein.");
+    }
+    throw e;
+  }
+  const user = { username: creds.username, role: "Pending" };
+  return { user, token: await makeToken(user) };
+}
+
 export async function createViewerAccount(
   admin: AuthUser | null,
   username: unknown,
@@ -186,11 +211,47 @@ export async function createViewerAccount(
 }
 
 export async function listAccounts(admin: AuthUser | null): Promise<AuthUser[]> {
-  if (!admin || admin.role !== "Super Admin") return [];
+  if (!admin || admin.role !== "Super Admin") {
+    throw new Error("Sirf Super Admin account list dekh sakta hai.");
+  }
   const res = await getRawClient().execute(
     "SELECT username, role FROM auth_accounts ORDER BY created_at ASC",
   );
   return res.rows.map((r) => ({ username: String(r.username), role: String(r.role) }));
+}
+
+export async function reviewSignup(
+  admin: AuthUser | null,
+  username: unknown,
+  decision: "approve" | "reject",
+): Promise<{ ok: true }> {
+  if (!admin || admin.role !== "Super Admin") {
+    throw new Error("Sirf Super Admin signup approve ya reject kar sakta hai.");
+  }
+  const u = typeof username === "string" ? username.trim() : "";
+  if (!u) throw new Error("Username required hai.");
+  const existing = await getRawClient().execute({
+    sql: "SELECT role FROM auth_accounts WHERE username = ?",
+    args: [u],
+  });
+  if (!existing.rows[0]) throw new Error("Signup nahi mila.");
+  if (String(existing.rows[0].role) !== "Pending") {
+    throw new Error("Sirf Pending signup ko review kiya ja sakta hai.");
+  }
+  if (decision === "approve") {
+    const result = await getRawClient().execute({
+      sql: "UPDATE auth_accounts SET role = ? WHERE username = ? AND role = ?",
+      args: ["Viewer", u, "Pending"],
+    });
+    if (result.rowsAffected !== 1) throw new Error("Signup review ke dauran account badal gaya; list refresh karke dobara try karein.");
+  } else {
+    const result = await getRawClient().execute({
+      sql: "DELETE FROM auth_accounts WHERE username = ? AND role = ?",
+      args: [u, "Pending"],
+    });
+    if (result.rowsAffected !== 1) throw new Error("Signup review ke dauran account badal gaya; list refresh karke dobara try karein.");
+  }
+  return { ok: true };
 }
 
 export async function deleteAccount(
