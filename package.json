@@ -1,0 +1,44 @@
+{
+  "dependencies": {
+    "@libsql/client": "0.15.15",
+    "@tanstack/react-query": "5.108.7",
+    "@vercel/blob": "^3.0.1",
+    "drizzle-orm": "0.45.4",
+    "lucide-react": "1.89.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.4.624",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "read-excel-file": "^9.3.32",
+    "recharts": "2.15.3",
+    "tesseract.js": "5.1.1",
+    "zod": "4.6.7"
+  },
+  "description": "SAC INDIA Tender Management & Bidding ERP — complete latest standalone code for VS Code and Vercel (22 Dec 2026: simple 9 tabs, manual staff/other expenses, Tender Profit Dashboard with product+site costing and rules, real login)",
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "tailwindcss": "4.3.5",
+    "tailwindcss-safe-area": "1.4.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "sac-india-erp-complete-latest",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "tsx dev-server.ts",
+    "start": "tsx dev-server.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "1.3.0"
+}
