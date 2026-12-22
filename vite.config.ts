@@ -18,6 +18,10 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    allowedHosts: ["sb-6mhzs0w5s5c6.vercel.run", "sb-543iul8086z5.vercel.run"],
+    allowedHosts: [
+      "sb-6mhzs0w5s5c6.vercel.run",
+      "sb-543iul8086z5.vercel.run",
+      ".vercel.run",
+    ],
   },
 });
