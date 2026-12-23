@@ -582,7 +582,7 @@ export function RowActions({ name, canEdit, onView, onEdit, onDelete, deleteWarn
   );
 }
 
-export function HomeView({ data, canEdit, go, openTender, openProfit }: { data: State; canEdit: boolean; go: (v: string) => void; openTender: (id: number) => void; openTenderEdit?: (id: number) => void; openProfit: (id: number) => void }) {
+export function HomeView({ data, canEdit, go, openTender }: { data: State; canEdit: boolean; go: (v: string) => void; openTender: (id: number) => void }) {
   const tenders = asRows(data.tenders);
   const bids = asRows(data.bids);
   const orders = asRows(data.orders);
@@ -594,72 +594,19 @@ export function HomeView({ data, canEdit, go, openTender, openProfit }: { data: 
     .sort((a, b2) => s(a.deadline).localeCompare(s(b2.deadline)))
     .slice(0, 5);
   const recent = tenders.slice(0, 5);
-  const profitRows = tenders.map((t) => ({ t, f: profitFigures(data, t) }));
-  const totalExpectedProfit = profitRows
-    .filter(({ t, f }) => f.hasCosting && f.bidPrice > 0 && !["Lost", "Cancelled", "Completed"].includes(s(t.status)))
-    .reduce((a, { f }) => a + f.profit, 0);
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <Kpi label="Total Tenders" value={String(tenders.length)} />
         <Kpi label="Bid Submitted" value={String(submitted)} accent="var(--accent)" />
         <Kpi label="Won" value={String(won)} accent="var(--good)" />
         <Kpi label="EMD Blocked" value={inr(blockedTotals(data).emd)} accent="var(--warn)" />
         <Kpi label="Pending Payment" value={inr(outstanding)} sub="Order value − received" accent="var(--warn)" />
-        <Kpi label="Total Expected Profit" value={inr(totalExpectedProfit)} sub="Active tenders, costing ke hisab se" accent={totalExpectedProfit >= 0 ? "var(--good)" : "var(--bad)"} />
       </div>
-      <Card>
-        <SectionTitle>Tender Profit Summary — Fayda Ek Nazar Me</SectionTitle>
-        {tenders.length === 0 ? <Empty text="Abhi koi tender nahi hai. Neeche PDF upload karein — phir har tender ka profit yahan automatic dikhega." /> : (
-          <>
-          <div className="space-y-3 sm:hidden">
-            {profitRows.map(({ t, f }) => {
-              const v = profitVerdict(data, t, f);
-              return (
-                <button key={n(t.id)} type="button" className="block w-full rounded-2xl border border-[var(--border)] bg-[var(--surface2)] p-4 text-left" onClick={() => openProfit(n(t.id))} aria-label={`Profit Dashboard ${s(t.tenderNo)}`}>
-                  <span className="flex flex-wrap items-center justify-between gap-2">
-                    <strong className="text-sm text-[var(--navy)]">{s(t.tenderNo)}</strong>
-                    <Badge text={v.label} color={v.color} />
-                  </span>
-                  <span className="mt-1 block truncate text-sm text-[var(--dim)]">{s(t.title)}</span>
-                  <span className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
-                    <span>Value<br /><strong>{moneyNF(t.estValue)}</strong></span>
-                    <span>Total Cost<br /><strong>{f.totalCost > 0 ? inr(f.totalCost) : "Costing baki"}</strong></span>
-                    <span>Bid Price<br /><strong>{f.bidPrice > 0 ? inr(f.bidPrice) : "—"}</strong></span>
-                    <span>Expected Profit<br /><strong style={{ color: f.bidPrice > 0 ? (f.profit >= 0 ? "var(--good)" : "var(--bad)") : undefined }}>{f.bidPrice > 0 ? `${inr(f.profit)} (${f.margin.toFixed(1)}%)` : "—"}</strong></span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="hidden sm:block">
-          <SimpleTable head={["Tender", "Site", "Value", "Total Cost", "Bid Price", "Expected Profit", "Margin %", "Decision"]}>
-            {profitRows.map(({ t, f }) => {
-              const v = profitVerdict(data, t, f);
-              return (
-                <tr key={n(t.id)} className="cursor-pointer border-t border-[var(--border)]" onClick={() => openProfit(n(t.id))} title="Profit Dashboard kholo">
-                  <td className={`${tdCls} font-bold text-[var(--navy)]`}>{s(t.tenderNo)}<span className="block text-xs font-normal text-[var(--dim)]">{s(t.title)}</span></td>
-                  <td className={tdCls}>{nf(f.siteName)}</td>
-                  <td className={tdCls}>{moneyNF(t.estValue)}</td>
-                  <td className={tdCls}>{f.totalCost > 0 ? inr(f.totalCost) : "Costing baki"}</td>
-                  <td className={tdCls}>{f.bidPrice > 0 ? inr(f.bidPrice) : "—"}</td>
-                  <td className={`${tdCls} font-bold`} style={{ color: f.bidPrice > 0 ? (f.profit >= 0 ? "var(--good)" : "var(--bad)") : undefined }}>{f.bidPrice > 0 ? inr(f.profit) : "—"}</td>
-                  <td className={tdCls}>{f.bidPrice > 0 ? `${f.margin.toFixed(1)}%` : "—"}</td>
-                  <td className={tdCls}><Badge text={v.label} color={v.color} /></td>
-                </tr>
-              );
-            })}
-          </SimpleTable>
-          </div>
-          </>
-        )}
-        <p className="mt-3 text-xs font-medium text-[var(--dim)]">Kisi bhi row par tap karein — us tender ka pura Profit Dashboard khulega: product-wise + site-wise costing, bid price scenarios aur rules check. Profit bhare hue rates/costs par based estimate hai.</p>
-      </Card>
-      <UploadView data={data} canEdit={canEdit} go={go} openTender={openTender} embedded />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <SectionTitle right={<button type="button" className={btnGhost} onClick={() => go("tenders")}>All Tenders</button>}>Upcoming Deadlines</SectionTitle>
-          {upcoming.length === 0 ? <Empty text="Koi upcoming bid deadline nahi hai. Tender upload karein — deadline automatic yahan dikhegi." /> : (
+          {upcoming.length === 0 ? <Empty text="Koi upcoming bid deadline nahi hai." /> : (
             <ul className="divide-y divide-[var(--border)]">
               {upcoming.map((t) => {
                 const d = daysUntil(s(t.deadline));
@@ -683,7 +630,7 @@ export function HomeView({ data, canEdit, go, openTender, openProfit }: { data: 
         </Card>
         <Card>
           <SectionTitle right={canEdit ? <AddButton label="Add Tender" onClick={() => { requestAddTender(); go("tenders"); }} /> : undefined}>Recent Tenders</SectionTitle>
-          {recent.length === 0 ? <Empty text="Abhi koi tender nahi hai. Upar PDF upload karein, AI details automatic bhar dega." /> : (
+          {recent.length === 0 ? <Empty text="Abhi koi tender nahi hai." /> : (
             <ul className="divide-y divide-[var(--border)]">
               {recent.map((t) => (
                 <li key={n(t.id)}>
@@ -2050,7 +1997,7 @@ export function ProfitDashboard({ data, id, canEdit, back, openTender }: { data:
       siteName: site.siteName, travelStay: site.travel, testingCommissioning: site.testing,
       advancePct: site.advancePct, overrideReason: site.overrideReason,
     }),
-    onSuccess: () => { invalidate(); setMsg("Costing save ho gayi — Dashboard ke Tender Profit Summary me bhi automatic update ho gaya."); setErr(""); },
+    onSuccess: () => { invalidate(); setMsg("Costing save ho gayi."); setErr(""); },
     onError: (e) => setErr(errText(e, "Costing save nahi hui.")),
   });
 
@@ -3385,7 +3332,7 @@ export function App() {
           ) : (
             <div key={tab} role="tabpanel" aria-label={activeTab.label} className="sac-animate-in">
               {tab !== "home" && <TabHeading tab={activeTab} />}
-              {tab === "home" && <HomeView data={data} canEdit={canEdit} go={go} openTender={openTender} openTenderEdit={openTenderEdit} openProfit={openProfit} />}
+              {tab === "home" && <HomeView data={data} canEdit={canEdit} go={go} openTender={openTender} />}
               {tab === "tenders" && <TendersView data={data} canEdit={canEdit} openTender={openTender} openTenderEdit={openTenderEdit} openProfit={openProfit} />}
               {tab === "boq" && <BoqView key={`boq-${moduleTender}`} data={data} canEdit={canEdit} initialTender={moduleTender} />}
               {tab === "documents" && <DocumentsView key={`documents-${moduleTender}`} data={data} canEdit={canEdit} initialTender={moduleTender} />}
