@@ -1,5 +1,5 @@
-// Typed RPC client for the standalone ERP. The server derives the role
-// from the login session cookie; the client never supplies a role.
+// Typed RPC client for the standalone ERP. The server grants open ERP access
+// and mutations run at Super Admin level.
 // Types come straight from `server/actions.ts` — no codegen. Every call
 // POSTs { action, args } to /api/actions and returns the typed response.
 import type { z } from "zod";

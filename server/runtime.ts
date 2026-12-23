@@ -72,12 +72,6 @@ async function ensureSchema(): Promise<void> {
     "CREATE TABLE IF NOT EXISTS _standalone_migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
   );
   await client.execute(
-    "CREATE TABLE IF NOT EXISTS auth_accounts (username TEXT PRIMARY KEY, password_hash TEXT NOT NULL, role TEXT NOT NULL, created_at INTEGER NOT NULL)",
-  );
-  await client.execute(
-    "CREATE TABLE IF NOT EXISTS auth_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
-  );
-  await client.execute(
     "CREATE TABLE IF NOT EXISTS file_blobs (key TEXT PRIMARY KEY, content_type TEXT NOT NULL DEFAULT 'application/octet-stream', data_base64 TEXT NOT NULL, created_at INTEGER NOT NULL)",
   );
   const applied = await client.execute("SELECT name FROM _standalone_migrations");
@@ -302,9 +296,7 @@ async function inferenceComplete(prompt: string, opts?: InferenceOpts): Promise<
 
 /* ------------------------------ Action core ----------------------------- */
 
-/** Authenticated viewer, same shape the live app's role guard reads.
- *  Standalone login (server/auth.ts) produces this from the session cookie:
- *  owner account -> Super Admin, Viewer account -> read-only Viewer. */
+/** Viewer context used by the ERP role guard. */
 export interface Viewer {
   isOwner?: boolean;
   source?: string;
